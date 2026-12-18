@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Haq: know your end-of-service dues in the UAE</title>
+<meta name="description" content="Haq works out a UAE private-sector worker's gratuity, leave pay, unpaid wages and notice pay from the official rules, and explains them in the worker's own language.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header>
+  <h1>Haq <span lang="ur">حق</span></h1>
+  <p class="tag">Know what you are owed when your UAE job ends. Gratuity, leave, unpaid wages and notice, worked out from the official rules.</p>
+</header>
+
+<main>
+<section id="chat" aria-labelledby="chat-h">
+  <h2 id="chat-h">Ask Haq in your language</h2>
+  <p class="hint">Write in Urdu, Hindi, Malayalam, Tagalog, Bengali, Arabic or English. Haq never asks for your Emirates ID, passport or bank details.</p>
+  <div id="log" aria-live="polite"></div>
+  <form id="chat-form">
+    <label for="chat-input" class="sr">Your message</label>
+    <textarea id="chat-input" rows="2" placeholder="Example: Maine 7 saal kaam kiya, basic 2000 dirham thi. Mera gratuity kitna banega?"></textarea>
+    <button type="submit">Send</button>
+  </form>
+  <p id="chat-error" class="error" role="alert" hidden></p>
+  <details id="settings">
+    <summary>Settings: model and key</summary>
+    <p class="hint">The assistant uses your own API key. It stays in this tab and is gone when you close it. The calculator below works without any key.</p>
+    <label>Provider <select id="s-provider"></select></label>
+    <label>API address <input id="s-base" type="url" autocomplete="off"></label>
+    <label>Model <input id="s-model" autocomplete="off"></label>
+    <label>API key <input id="s-key" type="password" autocomplete="off"></label>
+    <p class="hint" id="s-keypage"></p>
+    <button type="button" id="s-clear">Delete key</button>
+  </details>
+</section>
+
+<section id="calc" aria-labelledby="calc-h">
+  <h2 id="calc-h">Or fill it in yourself</h2>
+  <form id="dues-form">
+    <div class="grid">
+      <label>First day of work <input type="date" id="f-startDate" required></label>
+      <label>Last day of work <input type="date" id="f-endDate" required></label>
+      <label>Last basic wage a month (AED) <input type="number" id="f-basicMonthly" min="1" step="0.01" required></label>
+      <label>Full wage a month with allowances (AED) <input type="number" id="f-totalMonthly" min="1" step="0.01"></label>
+      <label>Unpaid absence days, whole service <input type="number" id="f-unpaidAbsenceDays" min="0" step="1"></label>
+      <label>Part-time hours, % of full time <input type="number" id="f-partTimePercent" min="1" max="100" step="1" placeholder="100"></label>
+      <label>Unused annual leave days <input type="number" id="f-unusedLeaveDays" min="0" step="0.5"></label>
+      <label>Wages earned and not yet paid (AED) <input type="number" id="f-unpaidSalaryAmount" min="0" step="0.01"></label>
+      <label>Notice days in contract <input type="number" id="f-noticeDays" min="30" max="90" step="1"></label>
+      <label>Notice days actually given <input type="number" id="f-noticeServedDays" min="0" max="90" step="1"></label>
+      <label>Who ended the contract
+        <select id="f-noticeGivenBy"><option value="">Not sure</option><option value="employer">The employer</option><option value="worker">I resigned</option></select></label>
+      <label>Money you owe the employer (AED) <input type="number" id="f-amountOwedToEmployer" min="0" step="0.01"></label>
+      <label>A day's wage is
+        <select id="f-dailyWageMethod"><option value="30">monthly ÷ 30</option><option value="365">monthly × 12 ÷ 365</option></select></label>
+    </div>
+    <button type="submit">Work out my dues</button>
+    <button type="button" id="sample">Try a sample case</button>
+  </form>
+  <p id="dues-error" class="error" role="alert" hidden></p>
+  <div id="result" hidden>
+    <p id="net" class="big"></p>
+    <table><tbody id="lines"></tbody></table>
+    <p id="payby"></p>
+    <ul id="assumptions"></ul>
+    <p id="estimate" class="hint"></p>
+    <h3>Letter to your employer</h3>
+    <div class="grid">
+      <label>Your name (optional) <input id="l-worker" autocomplete="off"></label>
+      <label>Company name (optional) <input id="l-employer" autocomplete="off"></label>
+    </div>
+    <pre id="letter"></pre>
+    <button type="button" id="copy">Copy letter</button>
+    <h3>If you are not paid</h3>
+    <p id="help"></p>
+  </div>
+</section>
+
+<section aria-labelledby="src-h">
+  <h2 id="src-h">Where the rules come from</h2>
+  <ul id="sources"></ul>
+  <p class="hint">Sample cases on this site are made up. Haq is an estimate, not legal advice.</p>
+</section>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>

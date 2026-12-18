@@ -1,0 +1,30 @@
+:root { --ink:#1b1f24; --muted:#5b6470; --line:#d9dde3; --accent:#0b6e4f; --bg:#fbfaf7; --err:#a4262c; }
+* { box-sizing: border-box; }
+body { margin:0; font:16px/1.5 system-ui, -apple-system, "Segoe UI", "Noto Sans", sans-serif; color:var(--ink); background:var(--bg); }
+header, main { max-width: 860px; margin: 0 auto; padding: 1rem; }
+header h1 { margin:.2rem 0; color:var(--accent); }
+.tag { margin:0; color:var(--muted); }
+section { background:#fff; border:1px solid var(--line); border-radius:10px; padding:1rem; margin:1rem 0; }
+h2 { margin-top:0; font-size:1.2rem; }
+.grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap:.6rem 1rem; margin-bottom:.8rem; }
+label { display:flex; flex-direction:column; font-size:.9rem; gap:.2rem; }
+input, select, textarea { font:inherit; padding:.45rem; border:1px solid var(--line); border-radius:6px; }
+button { font:inherit; padding:.5rem .9rem; border:0; border-radius:6px; background:var(--accent); color:#fff; cursor:pointer; margin:.2rem .3rem .2rem 0; }
+button[type=button] { background:#e9ecef; color:var(--ink); }
+.hint { color:var(--muted); font-size:.88rem; }
+.error { color:var(--err); }
+.big { font-size:1.4rem; font-weight:600; }
+table { width:100%; border-collapse:collapse; }
+td { border-top:1px solid var(--line); padding:.4rem; vertical-align:top; }
+td.amt { text-align:right; white-space:nowrap; }
+td small { color:var(--muted); display:block; }
+pre { white-space:pre-wrap; background:#f3f5f2; padding:.8rem; border-radius:6px; font:inherit; }
+#log { max-height: 420px; overflow-y:auto; margin-bottom:.6rem; }
+.msg { padding:.5rem .7rem; border-radius:8px; margin:.35rem 0; white-space:pre-wrap; }
+.msg.user { background:#e6f2ec; margin-left:15%; }
+.msg.bot { background:#f3f4f6; margin-right:15%; }
+.msg.tool { font-size:.8rem; color:var(--muted); background:none; padding:0 .7rem; }
+#chat-form { display:flex; gap:.5rem; align-items:flex-end; }
+#chat-form textarea { flex:1; }
+#settings label { margin:.4rem 0; }
+.sr { position:absolute; left:-9999px; }
