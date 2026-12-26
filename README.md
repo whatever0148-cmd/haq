@@ -75,4 +75,4 @@ No build step and no dependencies.
 
 ## Licence
 
-MIT. Built by Ahmed, with an AI coding assistant (Claude) writing most of the code under his direction.
+MIT. Built by Ahmed, with an AI coding assistant (Claude) writing most of the code, directed by Ahmed.

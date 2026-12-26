@@ -25,3 +25,4 @@ Free for workers. Licensed to exchange houses, worker-welfare groups and recruit
 ## Measurable impact
 
 Settlements checked, the gap between offered and calculated amounts, letters drafted, complaints started, and languages used. All can be counted without personal data.
+- **AI disclosure:** An AI coding assistant (Claude) wrote most of the code, directed by Ahmed.
