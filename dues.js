@@ -10,6 +10,12 @@ export const RULES = {
     { id: "leave", title: "Annual leave", url: "https://u.ae/en/information-and-services/jobs/employment-in-the-private-sector/types-of-leaves-and-entitlements-in-the-private-sector/annual-leave" },
     { id: "notice", title: "Terminating employment contracts", url: "https://u.ae/en/information-and-services/jobs/sector-of-employment/employment-in-the-private-sector/terminating-employment-contracts" },
   ],
+  notCovered: [
+    "Domestic workers, who have their own law (Federal Decree-Law No. 9 of 2022).",
+    "Jobs under the DIFC or ADGM free zones, which have their own employment laws.",
+    "UAE nationals, whose end-of-service pay follows the pension law.",
+    "Workers whose employer joined the voluntary end-of-service savings scheme, for the time covered by it.",
+  ],
   notes: [
     "Gratuity needs at least one year of continuous service.",
     "Gratuity is 21 days of basic wage for each of the first 5 years and 30 days for each year after, with part years counted.",
@@ -56,7 +62,7 @@ const LABELS = {
   basicMonthly: "the last basic wage a month", totalMonthly: "the full wage a month", unpaidAbsenceDays: "unpaid absence days",
   partTimePercent: "part-time hours", unusedLeaveDays: "unused leave days", unpaidSalaryAmount: "wages not yet paid",
   noticeDays: "notice days in the contract", noticeServedDays: "notice days given", amountOwedToEmployer: "money owed to the employer",
-  takenDays: "leave days taken",
+  takenDays: "leave days taken", offeredAmount: "the amount the employer offered",
 };
 
 /** Check a number field. */
@@ -88,6 +94,7 @@ function num(input, field, { min = 0, max = MAX_WAGE, required = false, integer 
  *   noticeServedDays: notice days actually given or worked (optional).
  *   noticeGivenBy: "employer" or "worker", who ended the contract (optional).
  *   amountOwedToEmployer: loans or advances the worker owes, AED (default 0).
+ *   offeredAmount: the final settlement the employer offered, AED (optional), to compare.
  *   dailyWageMethod: "30" (monthly ÷ 30, default) or "365" (monthly × 12 ÷ 365).
  * }
  * :return: {ok: true, lines, total, ...} or {ok: false, field, reason}.
@@ -112,6 +119,7 @@ export function computeDues(input = {}) {
     noticeDays: { min: 30, max: 90, integer: true },
     noticeServedDays: { max: 90, integer: true },
     amountOwedToEmployer: { max: 10 * MAX_WAGE },
+    offeredAmount: { max: 10 * MAX_WAGE },
   };
   for (const [field, spec] of Object.entries(specs)) {
     const r = num(input, field, spec);
@@ -188,6 +196,10 @@ export function computeDues(input = {}) {
     assumptions.push("Notice pay uses the full last wage (basic plus allowances).");
   }
 
+  if (!notice && (fields.noticeDays !== undefined || by)) {
+    assumptions.push("Notice pay is not counted. It needs all three: the notice days in the contract, the days actually given and who ended the contract.");
+  }
+
   const due = fils(lines.reduce((s, l) => s + l.amount, 0));
   const deductions = [];
   const owed = fields.amountOwedToEmployer ?? 0;
@@ -197,6 +209,21 @@ export function computeDues(input = {}) {
   }
   const minus = fils(deductions.reduce((s, l) => s + l.amount, 0));
   const net = fils(due - minus);
+
+  // Compare with the employer's offer. Under AED 1 is rounding, not a difference.
+  let offer = null;
+  if (fields.offeredAmount !== undefined) {
+    const gap = fils(net - fields.offeredAmount);
+    offer = {
+      amount: fils(fields.offeredAmount),
+      gap,
+      text: Math.abs(gap) < 1
+        ? `The offer of ${aed(fields.offeredAmount)} matches this calculation.`
+        : gap > 0
+          ? `The offer of ${aed(fields.offeredAmount)} is ${aed(gap)} less than this calculation. Ask the employer how they worked it out.`
+          : `The offer of ${aed(fields.offeredAmount)} is ${aed(-gap)} more than this calculation. Check that every detail above is right before you say anything.`,
+    };
+  }
 
   const payBy = new Date(end + 14 * DAY_MS).toISOString().slice(0, 10);
   return {
@@ -209,11 +236,13 @@ export function computeDues(input = {}) {
     totalDue: due,
     totalDeductions: minus,
     net,
+    offer,
     netText: net >= 0 ? `You should get about ${aed(net)}.` : `On these numbers you owe the employer about ${aed(-net)}.`,
     payBy,
     payByText: `By law the employer pays these within 14 days of the contract ending, so by ${payBy}.`,
     assumptions,
     estimate: "This is an estimate from the rules on u.ae. Your contract, a court or MOHRE can find differently. It does not cover the arbitrary-dismissal compensation, which only a court sets.",
+    notCovered: RULES.notCovered,
   };
 }
 

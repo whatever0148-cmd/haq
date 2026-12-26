@@ -54,6 +54,7 @@
       <label>Who ended the contract
         <select id="f-noticeGivenBy"><option value="">Not sure</option><option value="employer">The employer</option><option value="worker">I resigned</option></select></label>
       <label>Money you owe the employer (AED) <input type="number" id="f-amountOwedToEmployer" min="0" step="0.01"></label>
+      <label>Settlement the employer offered (AED, optional) <input type="number" id="f-offeredAmount" min="0" step="0.01"></label>
       <label>A day's wage is
         <select id="f-dailyWageMethod"><option value="30">monthly ÷ 30</option><option value="365">monthly × 12 ÷ 365</option></select></label>
     </div>
@@ -63,6 +64,7 @@
   <p id="dues-error" class="error" role="alert" hidden></p>
   <div id="result" hidden>
     <p id="net" class="big"></p>
+    <p id="offer" class="offer" hidden></p>
     <table><tbody id="lines"></tbody></table>
     <p id="payby"></p>
     <ul id="assumptions"></ul>
@@ -82,6 +84,8 @@
 <section aria-labelledby="src-h">
   <h2 id="src-h">Where the rules come from</h2>
   <ul id="sources"></ul>
+  <h3>Who this does not cover</h3>
+  <ul id="not-covered"></ul>
   <p class="hint">Sample cases on this site are made up. Haq is an estimate, not legal advice.</p>
 </section>
 </main>

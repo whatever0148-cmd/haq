@@ -5,8 +5,8 @@ import { runAgent, PROVIDERS } from "./agent.js";
 import { SAMPLES } from "./samples.js";
 
 const $ = (id) => document.getElementById(id);
-const FIELDS = ["startDate", "endDate", "basicMonthly", "totalMonthly", "unpaidAbsenceDays", "partTimePercent", "unusedLeaveDays", "unpaidSalaryAmount", "noticeDays", "noticeServedDays", "noticeGivenBy", "amountOwedToEmployer", "dailyWageMethod"];
-const NUMERIC = new Set(["basicMonthly", "totalMonthly", "unpaidAbsenceDays", "partTimePercent", "unusedLeaveDays", "unpaidSalaryAmount", "noticeDays", "noticeServedDays", "amountOwedToEmployer"]);
+const FIELDS = ["startDate", "endDate", "basicMonthly", "totalMonthly", "unpaidAbsenceDays", "partTimePercent", "unusedLeaveDays", "unpaidSalaryAmount", "noticeDays", "noticeServedDays", "noticeGivenBy", "amountOwedToEmployer", "offeredAmount", "dailyWageMethod"];
+const NUMERIC = new Set(["basicMonthly", "totalMonthly", "unpaidAbsenceDays", "partTimePercent", "unusedLeaveDays", "unpaidSalaryAmount", "noticeDays", "noticeServedDays", "amountOwedToEmployer", "offeredAmount"]);
 let lastDues = null;
 let sampleIndex = 0;
 
@@ -41,6 +41,8 @@ function showDues(input) {
   }
   lastDues = { dues, input };
   $("net").textContent = dues.netText;
+  $("offer").textContent = dues.offer ? dues.offer.text : "";
+  $("offer").hidden = !dues.offer;
   const body = $("lines");
   body.replaceChildren();
   const row = (label, explain, amount, minus) => {
@@ -122,6 +124,7 @@ async function send(text) {
   }
   history.splice(0, history.length, ...r.messages);
   addMsg(r.reply, "bot");
+  if (r.warning) addMsg(r.warning, "warn");
 }
 
 function start() {
@@ -132,6 +135,7 @@ function start() {
     li.append(a, document.createTextNode(` (checked ${RULES.checkedOn})`));
     return li;
   }));
+  $("not-covered").replaceChildren(...RULES.notCovered.map((t) => el("li", t)));
   $("help").textContent = `Complain to MOHRE through ${HELP.ways.join(", ")}. ${HELP.advice} ${HELP.limit}`;
   $("dues-form").addEventListener("submit", (e) => { e.preventDefault(); showDues(readForm()); });
   $("sample").addEventListener("click", () => {

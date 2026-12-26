@@ -2,6 +2,7 @@
 // calculator for every number. Works with any OpenAI-compatible chat API and the visitor's own key.
 import { computeDues, leaveEarned, RULES } from "./dues.js";
 import { draftLetter, HELP } from "./letter.js";
+import { unbackedAmounts } from "./verify.js";
 
 export const SYSTEM_PROMPT = `You are Haq, a helper for private-sector workers in the UAE whose job has ended or is ending.
 You find out what they are owed at the end of service: gratuity, pay for unused leave, unpaid wages and notice pay.
@@ -11,6 +12,8 @@ How you work:
 - Never work out money yourself. Always call calculate_dues, and use leave_earned when they don't know their unused leave. Repeat the numbers exactly as the tool gives them, in AED.
 - Ask for what is missing, one or two things at a time: first and last day of work, last basic monthly wage, full monthly wage with allowances, unpaid absence days, unused leave days, wages not yet paid, notice, and who ended the contract.
 - Never ask for an Emirates ID, passport, labour card or visa number, phone number or bank details. You don't need them.
+- If the employer has already offered an amount, pass it as offeredAmount and give the comparison.
+- If they are a domestic worker, a UAE national, or work under DIFC or ADGM rules, say this calculator does not cover them and why, and don't calculate.
 - Say the assumptions the tool lists, and that this is an estimate from the official rules, not legal advice.
 - If they want to ask the employer, call draft_letter. If the employer will not pay, call get_help and tell them how to complain to MOHRE.
 - Don't promise what a court or MOHRE will decide. Arbitrary-dismissal compensation is set by a court and is not in the calculator.
@@ -29,6 +32,7 @@ const DUES_PROPS = {
   noticeServedDays: { type: "integer", description: "Notice days actually given" },
   noticeGivenBy: { type: "string", enum: ["employer", "worker"], description: "Who ended the contract" },
   amountOwedToEmployer: { type: "number", description: "Loans or advances owed to the employer, AED" },
+  offeredAmount: { type: "number", description: "Final settlement the employer offered, AED, to compare" },
   dailyWageMethod: { type: "string", enum: ["30", "365"], description: "Day's wage as monthly/30 (default) or monthly*12/365" },
 };
 
@@ -68,33 +72,50 @@ export function runTool(name, args = {}) {
  * :param history: Chat messages so far, without the system prompt.
  * :param settings: {baseUrl, apiKey, model}.
  * :param options: {fetchFn, maxSteps, onTool}.
- * :return: {ok, messages, reply} or {ok: false, reason}.
+ * :return: {ok, messages, reply, warning?} or {ok: false, reason}. A reply with a money amount that no
+ *   tool returned goes back to the model once; if it is still there, warning says so.
  */
-export async function runAgent(history, settings, { fetchFn = globalThis.fetch, maxSteps = 6, onTool } = {}) {
+export async function runAgent(history, settings, { fetchFn = globalThis.fetch, maxSteps = 6, timeoutMs = 60000, onTool } = {}) {
   const { baseUrl, apiKey, model } = settings || {};
   if (!baseUrl || !apiKey || !model) return { ok: false, reason: "Add an API address, key and model in Settings first." };
   const url = baseUrl.replace(/\/+$/, "") + "/chat/completions";
   const messages = [...history];
+  let corrected = false;
   for (let step = 0; step < maxSteps; step += 1) {
     let res;
     try {
       res = await fetchFn(url, {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
-        body: JSON.stringify({ model, messages: [{ role: "system", content: SYSTEM_PROMPT }, ...messages], tools: TOOLS, temperature: 0.2 }),
+        body: JSON.stringify({ model, messages: [{ role: "system", content: SYSTEM_PROMPT }, ...messages.map(({ draft, ...m }) => m)], tools: TOOLS, temperature: 0.2 }),
+        signal: AbortSignal.timeout(timeoutMs),
       });
     } catch (e) {
+      if (e?.name === "TimeoutError") return { ok: false, reason: "The model took too long to answer. Please try again." };
       return { ok: false, reason: "Could not reach the model. Check the address and your connection." };
     }
     if (!res.ok) {
-      return { ok: false, reason: res.status === 401 || res.status === 403 ? "The model refused the key. Check it in Settings." : `The model answered with error ${res.status}.` };
+      return { ok: false, reason: res.status === 401 || res.status === 403 ? "The model refused the key. Check it in Settings." : res.status === 429 ? "The model is busy or its free limit is used up. Wait a minute and try again." : `The model answered with error ${res.status}.` };
     }
-    const data = await res.json();
+    let data;
+    try { data = await res.json(); } catch { return { ok: false, reason: "The model sent an answer that could not be read." }; }
     const msg = data?.choices?.[0]?.message;
     if (!msg) return { ok: false, reason: "The model sent an empty answer." };
     const calls = msg.tool_calls || [];
+    if (!calls.length) {
+      const reply = msg.content ?? "";
+      const invented = unbackedAmounts(reply, messages);
+      if (invented.length && !corrected) {
+        // Ask once for a rewrite. This exchange is not kept in the conversation.
+        corrected = true;
+        messages.push({ role: "assistant", content: reply, draft: true }, { role: "user", draft: true, content: `Check: no tool returned these amounts: AED ${invented.join(", AED ")}. Call calculate_dues if you need a number, then answer again using only amounts from tool results.` });
+        continue;
+      }
+      const kept = messages.filter((m) => !m.draft);
+      kept.push({ role: "assistant", content: reply });
+      return { ok: true, messages: kept, reply, ...(invented.length ? { warning: `Haq's calculator did not produce ${invented.map((n) => "AED " + n.toLocaleString("en-US")).join(" or ")}. Trust the table below, not that amount.` } : {}) };
+    }
     messages.push({ role: "assistant", content: msg.content ?? "", ...(calls.length ? { tool_calls: calls } : {}) });
-    if (!calls.length) return { ok: true, messages, reply: msg.content ?? "" };
     for (const call of calls) {
       let args = {};
       try { args = call.function?.arguments ? JSON.parse(call.function.arguments) : {}; } catch { args = null; }

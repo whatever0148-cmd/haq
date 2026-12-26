@@ -14,6 +14,7 @@ Code for facts, the model for words.
 
 - **dues.js** is the rules engine. It covers gratuity, pay for unused annual leave, unpaid wages, notice pay, and what the employer may deduct. It refuses bad input with a plain reason instead of giving a wrong number.
 - **agent.js** runs the chat. The model talks with the worker and calls five tools that run in the browser: `calculate_dues`, `leave_earned`, `draft_letter`, `get_rules` and `get_help`. The system prompt tells it never to work money out itself and never to ask for an Emirates ID, passport, labour card or bank details.
+- **verify.js** reads every reply before the worker does. A dirham amount that no tool returned and the worker never typed goes back to the model once; if the model insists, the worker gets a warning. It reads Latin, Urdu, Arabic, Hindi, Bengali and Malayalam digits.
 - **letter.js** writes the letter to HR and holds the MOHRE complaint routes.
 - **index.html / app.js** show the chat and a form that works without any key.
 
@@ -37,6 +38,10 @@ From Federal Decree-Law No. 33 of 2021, as published on [government.ae](https://
 
 **Assumptions, shown to the user:** a day's wage is monthly ÷ 30 by default (the official pages don't say; some employers use × 12 ÷ 365, so there's a switch), a year is 365 days, and the two-year cap is on the basic wage. Arbitrary-dismissal compensation is left out because only a court sets it. Complaint routes and the two-year time limit come from [Gulf News](https://gulfnews.com/living-in-uae/ask-us/uae-labour-law-how-to-file-complaint-against-employer-mohre-1.500129382).
 
+**Checking an offer:** type the settlement the employer offered and Haq shows the gap; the letter then asks how the offer was worked out.
+
+**Who it does not cover:** domestic workers (own law), jobs under DIFC or ADGM rules, UAE nationals (pension law), and time covered by the voluntary savings scheme. The page says so and the assistant is told not to calculate for them.
+
 Haq gives an estimate, not legal advice.
 
 ## Privacy
@@ -49,7 +54,7 @@ Haq gives an estimate, not legal advice.
 ## Run it
 
 ```
-npm test            # 21 tests
+npm test            # 29 tests
 python3 -m http.server 8080   # then open http://localhost:8080
 ```
 
@@ -61,6 +66,7 @@ No build step and no dependencies.
 |---|---|
 | `dues.js` | Rules engine |
 | `agent.js` | System prompt, tools and the agent loop |
+| `verify.js` | Checks every amount in the model's replies |
 | `letter.js` | Letter to HR and MOHRE help |
 | `samples.js` | Made-up cases |
 | `app.js`, `index.html`, `styles.css` | The page |
@@ -69,4 +75,4 @@ No build step and no dependencies.
 
 ## Licence
 
-MIT. Built by Ahmed.
+MIT. Built by Ahmed, with an AI coding assistant (Claude) writing most of the code under his direction.

@@ -16,7 +16,7 @@ Workers leaving a job need to know if their final settlement is right. The rules
 
 ## Solution
 
-Haq is a chat agent with a tested rules engine. The model talks with the worker and asks for what it needs; the engine works out gratuity, unused leave, unpaid wages, notice pay and deductions under Federal Decree-Law No. 33 of 2021. Haq shows each line with its source and assumptions, the 14-day payment date, drafts a letter to HR, and explains how to complain to MOHRE.
+Haq is a chat agent with a tested rules engine. The model talks with the worker and asks for what it needs; the engine works out gratuity, unused leave, unpaid wages, notice pay and deductions under Federal Decree-Law No. 33 of 2021. A second check reads every reply before the worker does: an amount the engine did not produce is sent back or flagged. Workers can also type the settlement they were offered and see the gap. Haq shows each line with its source and assumptions, the 14-day payment date, drafts a letter to HR, and explains how to complain to MOHRE.
 
 ## Business potential
 

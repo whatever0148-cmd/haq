@@ -33,6 +33,7 @@ export function draftLetter(dues, who = {}) {
     ...less,
     `- Total: ${aed(dues.net)}`,
     "",
+    ...(dues.offer && dues.offer.gap >= 1 ? [`The settlement offered to me is ${aed(dues.offer.amount)}, which is ${aed(dues.offer.gap)} less. Please show me how it was worked out.`, ""] : []),
     `The law asks for these to be paid within 14 days of the contract ending, which is by ${dues.payBy}. If your figures are different, please send me the calculation so we can agree it.`,
     "",
     "Thank you,",

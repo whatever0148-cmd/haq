@@ -28,3 +28,6 @@ pre { white-space:pre-wrap; background:#f3f5f2; padding:.8rem; border-radius:6px
 #chat-form textarea { flex:1; }
 #settings label { margin:.4rem 0; }
 .sr { position:absolute; left:-9999px; }
+
+.offer { font-weight: 600; border-left: 4px solid currentColor; padding: 6px 12px; }
+.msg.warn { background: #fff4d6; color: #5c4300; font-size: 0.95em; }
